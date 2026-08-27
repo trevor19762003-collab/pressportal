@@ -280,7 +280,9 @@ class FLW_Messages {
 		}
 
 		$redirect = wp_get_referer() ? wp_get_referer() : FLW_Client_Portal::get_portal_url();
-		wp_safe_redirect( add_query_arg( 'flw_notice', 'message_sent', $redirect ) );
+		$redirect = remove_query_arg( 'flw_notice', $redirect );
+		$redirect = add_query_arg( 'flw_notice', 'message_sent', $redirect );
+		wp_safe_redirect( $redirect );
 		exit;
 	}
 

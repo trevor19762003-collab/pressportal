@@ -21,4 +21,11 @@
 	if (thread) {
 		thread.scrollTop = thread.scrollHeight;
 	}
+
+	if (window.location.search.indexOf('flw_notice=message_sent') !== -1) {
+		var messages = document.getElementById('flw-messages');
+		if (messages && typeof messages.scrollIntoView === 'function') {
+			messages.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		}
+	}
 })();

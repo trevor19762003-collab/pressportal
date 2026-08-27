@@ -75,6 +75,11 @@ class FLW_Portal {
 					);
 					?>
 				</p>
+				<p class="flw-portal__logout">
+					<a class="flw-btn flw-btn--outline" href="<?php echo esc_url( wp_logout_url( get_permalink() ? get_permalink() : FLW_Client_Portal::get_portal_url() ) ); ?>">
+						<?php esc_html_e( 'Logout', 'flw-client-portal' ); ?>
+					</a>
+				</p>
 			</header>
 
 			<?php if ( current_user_can( 'manage_options' ) && ! in_array( 'flw_client', (array) $user->roles, true ) ) : ?>
@@ -147,7 +152,6 @@ class FLW_Portal {
 
 		$messages = array(
 			'task_completed' => __( 'Task marked complete. Thank you.', 'flw-client-portal' ),
-			'message_sent'   => __( 'Your message has been sent to Forever Love Weddings.', 'flw-client-portal' ),
 			'message_empty'  => __( 'Please write a message before sending.', 'flw-client-portal' ),
 		);
 
@@ -303,8 +307,9 @@ class FLW_Portal {
 		?>
 		<section class="flw-card" id="flw-messages">
 			<div class="flw-card__label"><?php esc_html_e( '04', 'flw-client-portal' ); ?></div>
-			<h3 class="flw-card__title"><?php esc_html_e( 'Messaging with Admin', 'flw-client-portal' ); ?></h3>
+			<h3 class="flw-card__title"><?php esc_html_e( 'Messaging with Your Officiant', 'flw-client-portal' ); ?></h3>
 			<p class="flw-card__lead"><?php esc_html_e( 'Write to the Forever Love Weddings team. Replies appear in this thread.', 'flw-client-portal' ); ?></p>
+			<p class="flw-card__lead"><?php esc_html_e( 'You will receive an email when your message has been responded to.', 'flw-client-portal' ); ?></p>
 
 			<div class="flw-thread" role="log">
 				<?php if ( empty( $thread ) ) : ?>
@@ -340,6 +345,12 @@ class FLW_Portal {
 					<textarea class="flw-input" id="flw_message_content" name="flw_message_content" rows="5" required></textarea>
 					<button type="submit" name="flw_send_client_message" value="1" class="flw-btn flw-btn--gold"><?php esc_html_e( 'Send message', 'flw-client-portal' ); ?></button>
 				</form>
+				<?php
+				$notice = isset( $_GET['flw_notice'] ) ? sanitize_key( wp_unslash( $_GET['flw_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				if ( 'message_sent' === $notice ) :
+					?>
+					<p class="flw-portal-alert flw-portal-alert--success flw-message-sent" role="status"><?php esc_html_e( 'Message Sent', 'flw-client-portal' ); ?></p>
+				<?php endif; ?>
 			<?php endif; ?>
 		</section>
 		<?php
