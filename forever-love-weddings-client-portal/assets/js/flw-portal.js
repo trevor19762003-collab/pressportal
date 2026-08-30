@@ -10,8 +10,8 @@
 	Array.prototype.forEach.call(forms, function (form) {
 		form.addEventListener('submit', function () {
 			var button = form.querySelector('button[type="submit"]');
-			if (button && !button.disabled) {
-				button.disabled = true;
+			if (button) {
+				button.setAttribute('aria-busy', 'true');
 				button.classList.add('is-submitting');
 			}
 		});

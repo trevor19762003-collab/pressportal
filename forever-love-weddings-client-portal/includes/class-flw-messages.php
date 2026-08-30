@@ -226,12 +226,13 @@ class FLW_Messages {
 	 * Handle client send and admin reply forms.
 	 */
 	public function handle_submissions() {
-		if ( isset( $_POST['flw_send_client_message'] ) ) {
-			$this->handle_client_send();
+		if ( isset( $_POST['flw_send_admin_reply'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$this->handle_admin_reply();
+			return;
 		}
 
-		if ( isset( $_POST['flw_send_admin_reply'] ) ) {
-			$this->handle_admin_reply();
+		if ( isset( $_POST['flw_send_client_message'] ) || ( isset( $_POST['flw_message_nonce'] ) && isset( $_POST['flw_message_content'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$this->handle_client_send();
 		}
 	}
 
@@ -281,7 +282,7 @@ class FLW_Messages {
 
 		$redirect = wp_get_referer() ? wp_get_referer() : FLW_Client_Portal::get_portal_url();
 		$redirect = remove_query_arg( 'flw_notice', $redirect );
-		$redirect = add_query_arg( 'flw_notice', 'message_sent', $redirect );
+		$redirect = add_query_arg( 'flw_notice', $message_id ? 'message_sent' : 'message_failed', $redirect );
 		wp_safe_redirect( $redirect );
 		exit;
 	}
@@ -356,23 +357,42 @@ class FLW_Messages {
 	/**
 	 * Insert a message post.
 	 *
+	 * Clients only have the `read` capability, so WordPress would otherwise
+	 * force new posts into `pending` and they would never appear in the thread.
+	 *
 	 * @param array<string, mixed> $args Message args.
 	 * @return int
 	 */
 	public function create_message( $args ) {
+		add_filter( 'wp_insert_post_data', array( $this, 'force_publish_status' ), 99, 2 );
+
 		$post_id = wp_insert_post(
 			array(
 				'post_type'    => self::POST_TYPE,
 				'post_status'  => 'publish',
 				'post_title'   => sanitize_text_field( $args['title'] ),
-				'post_content' => $args['content'],
+				'post_content' => wp_kses_post( $args['content'] ),
 				'post_author'  => absint( $args['sender_id'] ),
 			),
 			true
 		);
 
+		remove_filter( 'wp_insert_post_data', array( $this, 'force_publish_status' ), 99 );
+
 		if ( is_wp_error( $post_id ) || ! $post_id ) {
 			return 0;
+		}
+
+		if ( 'publish' !== get_post_status( $post_id ) ) {
+			global $wpdb;
+			$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+				$wpdb->posts,
+				array( 'post_status' => 'publish' ),
+				array( 'ID' => $post_id ),
+				array( '%s' ),
+				array( '%d' )
+			);
+			clean_post_cache( $post_id );
 		}
 
 		update_post_meta( $post_id, '_flw_sender_id', absint( $args['sender_id'] ) );
@@ -381,6 +401,23 @@ class FLW_Messages {
 		update_post_meta( $post_id, '_flw_is_read', 0 );
 
 		return (int) $post_id;
+	}
+
+	/**
+	 * Keep front-end portal messages published.
+	 *
+	 * @param array<string, mixed> $data    Sanitized post data.
+	 * @param array<string, mixed> $postarr Raw post data.
+	 * @return array<string, mixed>
+	 */
+	public function force_publish_status( $data, $postarr ) {
+		unset( $postarr );
+
+		if ( isset( $data['post_type'] ) && self::POST_TYPE === $data['post_type'] ) {
+			$data['post_status'] = 'publish';
+		}
+
+		return $data;
 	}
 
 	/**
@@ -393,7 +430,7 @@ class FLW_Messages {
 		$query = new WP_Query(
 			array(
 				'post_type'      => self::POST_TYPE,
-				'post_status'    => 'publish',
+				'post_status'    => array( 'publish', 'pending', 'private' ),
 				'posts_per_page' => 200,
 				'orderby'        => 'date',
 				'order'          => 'ASC',

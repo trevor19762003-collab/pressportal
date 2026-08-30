@@ -153,13 +153,14 @@ class FLW_Portal {
 		$messages = array(
 			'task_completed' => __( 'Task marked complete. Thank you.', 'flw-client-portal' ),
 			'message_empty'  => __( 'Please write a message before sending.', 'flw-client-portal' ),
+			'message_failed' => __( 'Your message could not be sent. Please try again.', 'flw-client-portal' ),
 		);
 
 		if ( ! isset( $messages[ $key ] ) ) {
 			return '';
 		}
 
-		$class = ( 'message_empty' === $key ) ? 'flw-portal-alert flw-portal-alert--error' : 'flw-portal-alert flw-portal-alert--success';
+		$class = ( 'message_empty' === $key || 'message_failed' === $key ) ? 'flw-portal-alert flw-portal-alert--error' : 'flw-portal-alert flw-portal-alert--success';
 
 		return '<div class="' . esc_attr( $class ) . '" role="status">' . esc_html( $messages[ $key ] ) . '</div>';
 	}
@@ -279,10 +280,11 @@ class FLW_Portal {
 							<?php if ( ! $done ) : ?>
 								<form method="post" class="flw-task__form">
 									<?php wp_nonce_field( 'flw_complete_task', 'flw_task_nonce' ); ?>
+									<input type="hidden" name="flw_complete_task" value="1" />
 									<input type="hidden" name="flw_task_id" value="<?php echo esc_attr( (string) $task->ID ); ?>" />
 									<label class="flw-label" for="flw_task_comment_<?php echo esc_attr( (string) $task->ID ); ?>"><?php esc_html_e( 'Optional comment', 'flw-client-portal' ); ?></label>
 									<textarea class="flw-input" id="flw_task_comment_<?php echo esc_attr( (string) $task->ID ); ?>" name="flw_task_comment" rows="2"></textarea>
-									<button type="submit" name="flw_complete_task" value="1" class="flw-btn flw-btn--outline"><?php esc_html_e( 'Mark completed', 'flw-client-portal' ); ?></button>
+									<button type="submit" class="flw-btn flw-btn--outline"><?php esc_html_e( 'Mark completed', 'flw-client-portal' ); ?></button>
 								</form>
 							<?php endif; ?>
 						</li>
@@ -341,9 +343,10 @@ class FLW_Portal {
 			<?php if ( in_array( 'flw_client', (array) $user->roles, true ) ) : ?>
 				<form method="post" class="flw-message-form">
 					<?php wp_nonce_field( 'flw_send_client_message', 'flw_message_nonce' ); ?>
+					<input type="hidden" name="flw_send_client_message" value="1" />
 					<label class="flw-label" for="flw_message_content"><?php esc_html_e( 'Your message', 'flw-client-portal' ); ?></label>
 					<textarea class="flw-input" id="flw_message_content" name="flw_message_content" rows="5" required></textarea>
-					<button type="submit" name="flw_send_client_message" value="1" class="flw-btn flw-btn--gold"><?php esc_html_e( 'Send message', 'flw-client-portal' ); ?></button>
+					<button type="submit" class="flw-btn flw-btn--gold"><?php esc_html_e( 'Send message', 'flw-client-portal' ); ?></button>
 				</form>
 				<?php
 				$notice = isset( $_GET['flw_notice'] ) ? sanitize_key( wp_unslash( $_GET['flw_notice'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended

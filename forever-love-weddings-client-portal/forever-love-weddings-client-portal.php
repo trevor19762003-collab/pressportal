@@ -3,7 +3,7 @@
  * Plugin Name: Forever Love Weddings Client Portal
  * Plugin URI:  https://foreverlove-wedding.com
  * Description: A secure, elegant front-end client portal for Forever Love Weddings — billing, invoices, wedding scripts, tasks, and messaging. Clients never access the WordPress dashboard.
- * Version:     1.0.3
+ * Version:     1.0.4
  * Author:      Forever Love Weddings
  * Author URI:  https://foreverlove-wedding.com
  * License:     GPL-2.0-or-later
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'FLW_CLIENT_PORTAL_VERSION', '1.0.3' );
+define( 'FLW_CLIENT_PORTAL_VERSION', '1.0.4' );
 define( 'FLW_CLIENT_PORTAL_FILE', __FILE__ );
 define( 'FLW_CLIENT_PORTAL_PATH', plugin_dir_path( __FILE__ ) );
 define( 'FLW_CLIENT_PORTAL_URL', plugin_dir_url( __FILE__ ) );
