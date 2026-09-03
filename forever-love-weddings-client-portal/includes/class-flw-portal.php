@@ -120,7 +120,7 @@ class FLW_Portal {
 	 * @return string
 	 */
 	private function render_login_prompt() {
-		$login_url = wp_login_url( get_permalink() );
+		$login_url = 'https://riminister.com/clientlogin';
 
 		$html  = '<div class="flw-portal-alert">' . esc_html__( 'Please log in to open your Forever Love Weddings client portal.', 'flw-client-portal' ) . '</div>';
 		$html .= '<p class="flw-portal-login"><a class="flw-btn flw-btn--gold" href="' . esc_url( $login_url ) . '">' . esc_html__( 'Log in', 'flw-client-portal' ) . '</a></p>';
