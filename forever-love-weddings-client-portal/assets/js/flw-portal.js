@@ -11,8 +11,15 @@
 		form.addEventListener('submit', function () {
 			var button = form.querySelector('button[type="submit"]');
 			if (button && !button.disabled) {
-				button.disabled = true;
 				button.classList.add('is-submitting');
+				// Defer disabling until after the browser has built the form's
+				// submission entry list. A submit button disabled synchronously
+				// inside the 'submit' handler is omitted from the POST, which
+				// would drop the flw_complete_task / flw_send_client_message flag
+				// the server relies on to process the request.
+				window.setTimeout(function () {
+					button.disabled = true;
+				}, 0);
 			}
 		});
 	});
